@@ -1,0 +1,45 @@
+name: sync
+
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+      SHOW_FLOW_SHEET: ${{ secrets.SHOW_FLOW_SHEET }}
+      TECH_SHEET: ${{ secrets.TECH_SHEET }}
+      CONTRACT_SHEET: ${{ secrets.CONTRACT_SHEET }}
+      ACT_SHEET: ${{ secrets.ACT_SHEET }}
+      GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+      GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+      GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+      CAST_ADDRESSES: ${{ secrets.CAST_ADDRESSES }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sync.mjs
+      - name: Read email, once it is set up
+        if: ${{ !cancelled() && env.GMAIL_REFRESH_TOKEN != '' }}
+        run: node scripts/email.mjs
+      - name: Publish if the data changed
+        if: ${{ !cancelled() }}
+        run: |
+          git diff --quiet src/data.json && exit 0
+          npm test
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update tracker data from the sheets' src/data.json
+          git push
