@@ -14,15 +14,10 @@ export interface Performer {
  * is never partly loaded. "Row" is the performer's position, starting at 1.
  */
 export function loadPerformers(text: string): Performer[] {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`The data file is not valid JSON: ${(error as Error).message}`);
-  }
+  const data = parse(text);
 
   if (isObject(data)) {
-    const unknownField = Object.keys(data).find((key) => key !== 'performers');
+    const unknownField = Object.keys(data).find((key) => key !== 'performers' && key !== 'show');
     if (unknownField !== undefined) {
       throw new Error(`The data file has an unknown field "${unknownField}".`);
     }
@@ -35,6 +30,42 @@ export function loadPerformers(text: string): Performer[] {
   const performers = data.performers.map((entry: unknown, index) => readPerformer(entry, index + 1));
   rejectDuplicates(performers);
   return performers;
+}
+
+export interface Show {
+  name: string;
+  /** The date of the performance. */
+  date?: string;
+  dueDate: string;
+}
+
+/** Reads the "show" entry of the data file. */
+export function loadShow(text: string): Show {
+  const data = parse(text);
+  const show = isObject(data) ? data.show : undefined;
+  if (!isObject(show)) throw new Error('The data file must contain a "show" entry.');
+
+  const unknownField = Object.keys(show).find((key) => !['name', 'date', 'dueDate'].includes(key));
+  if (unknownField !== undefined) throw new Error(`The show has an unknown field "${unknownField}".`);
+
+  const required = (field: string): string => {
+    const value = show[field];
+    if (typeof value !== 'string' || value.trim() === '') throw new Error(`The show needs a "${field}".`);
+    return value;
+  };
+  return {
+    name: required('name'),
+    dueDate: required('dueDate'),
+    ...(show.date === undefined ? {} : { date: required('date') }),
+  };
+}
+
+function parse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`The data file is not valid JSON: ${(error as Error).message}`);
+  }
 }
 
 function readPerformer(entry: unknown, row: number): Performer {
