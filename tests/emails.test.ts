@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, expect, test } from 'vitest';
 
 // The people and messages here are made up: this repository is public.
@@ -22,24 +21,6 @@ async function emails() {
 }
 const read = async (messages: ReturnType<typeof mail>[]) =>
   (await emails()).readEmails(messages, { addresses: ADDRESSES, me: ME });
-
-// Ada has sent everything, so the only suggestions are the ones given.
-async function render(actions: object[]) {
-  const path = '../src/page';
-  const { renderPage } = await import(/* @vite-ignore */ path);
-  const root = document.createElement('div');
-  const received = ['music', 'props', 'kitten', 'lighting', 'positions'];
-  renderPage(
-    root,
-    JSON.stringify({
-      show: { name: 'Dimension X', techFormDue: '2027-01-01', contractDue: '2027-01-08' },
-      performers: [{ name: 'Ada', excused: false, received, contract: true, w9: true, photo: true }],
-      actions,
-    }),
-    '2026-12-29',
-  );
-  return root as HTMLElement;
-}
 
 describe('T11: email updates and suggested actions', () => {
   test('T11-1: only mail from cast members is used; everything else is ignored', async () => {
@@ -95,24 +76,6 @@ describe('T11: email updates and suggested actions', () => {
     ]);
 
     expect(actions).toEqual([{ name: 'Ada', kind: 'paperwork', needs: ['tech form', 'W9'] }]);
-  });
-
-  test('T11-7: a "Suggested Actions" list is at the bottom of the page', async () => {
-    const root = await render([
-      { name: 'Ada', kind: 'reply' },
-      { name: 'Ada', kind: 'props' },
-    ]);
-
-    const section = root.lastElementChild;
-    expect(section?.querySelector('h2')?.textContent).toBe('Suggested Actions');
-    const items = [...(section?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
-    expect(items).toEqual(['Reply to Ada', 'Secure props for Ada']);
-  });
-
-  test('T11-8: with nothing to do, the list says so', async () => {
-    const root = await render([]);
-
-    expect(root.lastElementChild?.textContent).toMatch(/Suggested Actions.*Nothing to do/s);
   });
 
   test('T11-9: no subject, body, email address, file name or legal name is kept', async () => {

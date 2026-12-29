@@ -1,4 +1,3 @@
-import { paperworkActions, type Action } from './emails';
 import { loadPerformers, loadShow, type Performer, type Show } from './load';
 import { copyNudge, writeNudges, type LinkedNudge, type PerformerPaperwork } from './messages';
 import { contractStatus } from './paperwork';
@@ -14,13 +13,11 @@ const COLUMNS = ['Performer', 'Contract Status', 'Tech Form Status', 'W9 Receive
 export function renderPage(root: HTMLElement, dataText: string, today: string): void {
   let show: Show;
   let rows: PerformerPaperwork[];
-  let emailed: Action[];
   let stats: HTMLElement;
   try {
     const performers = loadPerformers(dataText);
     show = loadShow(dataText);
     rows = performers.map((performer, index) => paperwork(performer, index + 1, show, today));
-    emailed = readActions(JSON.parse(dataText).actions, rows);
     stats = widgets(rows, show, today);
   } catch (error) {
     root.replaceChildren(header(), el('h1', 'The data file needs fixing'), el('p', (error as Error).message));
@@ -47,56 +44,7 @@ export function renderPage(root: HTMLElement, dataText: string, today: string): 
     table(rows),
     el('h2', nudges.length === 0 ? 'Everyone is in!' : `To nudge: ${nudges.length}`),
     list,
-    suggestions([...emailed, ...paperworkActions(rows.map(received))]),
   );
-}
-
-const done = (status: string) => status === 'Complete' || status === 'Excused Late';
-
-const received = ({ name, contract, techForm, w9, photo }: PerformerPaperwork) => ({
-  name,
-  contract: done(contract),
-  techForm: done(techForm),
-  w9,
-  photo,
-});
-
-// Suggestions that came from email. A photo that has since arrived needs no check.
-function readActions(value: unknown, rows: PerformerPaperwork[]): Action[] {
-  if (value === undefined) return [];
-  const problem = () => new Error('The "actions" list in the data file is not valid.');
-  if (!Array.isArray(value)) throw problem();
-  return value.filter((action) => {
-    const row = rows.find((r) => r.name === action?.name);
-    if (!['reply', 'props', 'check-photo'].includes(action?.kind) || typeof action.name !== 'string') throw problem();
-    return !(action.kind === 'check-photo' && row?.photo);
-  });
-}
-
-function describeAction(action: Action): string {
-  switch (action.kind) {
-    case 'reply':
-      return `Reply to ${action.name}`;
-    case 'props':
-      return `Secure props for ${action.name}`;
-    case 'check-photo':
-      return `Check ${action.name}'s email for a promo photo`;
-    case 'paperwork':
-      return `Get ${action.needs.join(', ')} from ${action.name}`;
-  }
-}
-
-function suggestions(actions: Action[]): HTMLElement {
-  const section = el('section');
-  section.append(el('h2', 'Suggested Actions'));
-  if (actions.length === 0) {
-    section.append(el('p', 'Nothing to do'));
-  } else {
-    const list = el('ul');
-    list.append(...actions.map((action) => el('li', describeAction(action))));
-    section.append(list);
-  }
-  return section;
 }
 
 function header(): HTMLElement {
