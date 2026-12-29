@@ -1,5 +1,5 @@
 {
-  "show": { "name": "Dimension X", "date": "January 29, 2027", "dueDate": "January 8" },
+  "show": { "name": "Dimension X", "date": "January 29, 2027", "dueDate": "January 1" },
   "performers": [
     {"name": "Riah", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"]},
     {"name": "Sophia", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"]},
