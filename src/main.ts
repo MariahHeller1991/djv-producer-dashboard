@@ -1,5 +1,9 @@
 import data from './data.json?raw';
 import { renderPage } from './page';
+import '@fontsource/cinzel/400.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/700.css';
 import './style.css';
 
 // Imported as raw text, so a typo shows on the page instead of breaking the build.

@@ -17,7 +17,7 @@ export function renderPage(root: HTMLElement, dataText: string, today: string): 
     show = loadShow(dataText);
     rows = performers.map((performer, index) => paperwork(performer, index + 1, show, today));
   } catch (error) {
-    root.replaceChildren(el('h1', 'The data file needs fixing'), el('p', (error as Error).message));
+    root.replaceChildren(header(), el('h1', 'The data file needs fixing'), el('p', (error as Error).message));
     return;
   }
 
@@ -33,6 +33,7 @@ export function renderPage(root: HTMLElement, dataText: string, today: string): 
   list.append(...nudges.map(nudgeRow));
 
   root.replaceChildren(
+    header(),
     el('h1', show.name),
     el('p', `${complete} of ${rows.length} complete`),
     el('h2', 'Performers'),
@@ -40,6 +41,12 @@ export function renderPage(root: HTMLElement, dataText: string, today: string): 
     el('h2', nudges.length === 0 ? 'Everyone is in!' : `To nudge: ${nudges.length}`),
     list,
   );
+}
+
+function header(): HTMLElement {
+  const bar = el('header');
+  bar.append(el('strong', 'DejaView'), ' ', el('span', 'Show Tracker'));
+  return bar;
 }
 
 // Missing paperwork is an error, so that it is never shown as "No" by mistake.
