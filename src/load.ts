@@ -1,5 +1,6 @@
 export const ITEMS = ['music', 'props', 'kitten', 'lighting', 'positions'] as const;
-const FIELDS = ['name', 'excused', 'received'];
+const PAPERWORK = ['contract', 'w9', 'photo'] as const;
+const FIELDS: string[] = ['name', 'excused', 'received', ...PAPERWORK];
 
 export type Item = (typeof ITEMS)[number];
 
@@ -7,6 +8,10 @@ export interface Performer {
   name: string;
   excused: boolean;
   received: Item[];
+  /** Whether each has been received. */
+  contract?: boolean;
+  w9?: boolean;
+  photo?: boolean;
 }
 
 /**
@@ -36,7 +41,9 @@ export interface Show {
   name: string;
   /** The date of the performance. */
   date?: string;
-  dueDate: string;
+  /** Due dates are "YYYY-MM-DD". */
+  techFormDue: string;
+  contractDue: string;
 }
 
 /** Reads the "show" entry of the data file. */
@@ -45,7 +52,7 @@ export function loadShow(text: string): Show {
   const show = isObject(data) ? data.show : undefined;
   if (!isObject(show)) throw new Error('The data file must contain a "show" entry.');
 
-  const unknownField = Object.keys(show).find((key) => !['name', 'date', 'dueDate'].includes(key));
+  const unknownField = Object.keys(show).find((key) => !['name', 'date', 'techFormDue', 'contractDue'].includes(key));
   if (unknownField !== undefined) throw new Error(`The show has an unknown field "${unknownField}".`);
 
   const required = (field: string): string => {
@@ -53,9 +60,17 @@ export function loadShow(text: string): Show {
     if (typeof value !== 'string' || value.trim() === '') throw new Error(`The show needs a "${field}".`);
     return value;
   };
+  const day = (field: string): string => {
+    const value = required(field);
+    if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value)) {
+      throw new Error(`The show's "${field}" must be a date like 2027-01-31.`);
+    }
+    return value;
+  };
   return {
     name: required('name'),
-    dueDate: required('dueDate'),
+    techFormDue: day('techFormDue'),
+    contractDue: day('contractDue'),
     ...(show.date === undefined ? {} : { date: required('date') }),
   };
 }
@@ -87,7 +102,14 @@ function readPerformer(entry: unknown, row: number): Performer {
     isItem(item) ? item : fail(`unknown item "${String(item)}".`),
   );
 
-  return { name, excused, received: [...new Set(items)] };
+  const performer: Performer = { name, excused, received: [...new Set(items)] };
+  for (const field of PAPERWORK) {
+    const value = entry[field];
+    if (value === undefined) continue;
+    if (typeof value !== 'boolean') return fail(`"${field}" must be true or false.`);
+    performer[field] = value;
+  }
+  return performer;
 }
 
 function rejectDuplicates(performers: Performer[]): void {
