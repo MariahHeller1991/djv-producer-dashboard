@@ -54,9 +54,29 @@ describe('T1: load performers from one data file', () => {
   test('T1-6: a wrong excused value or a misspelled field is rejected with an error that says which row is wrong', async () => {
     const good = { name: 'Ada', excused: false, received: ['music'] };
     const textNotBoolean = file(good, { name: 'Bea', excused: 'false', received: [] });
-    const misspelledField = file(good, { name: 'Bea', excused: false, recieved: ['props'] });
+    // Every required field is correct, so only the extra one can cause the error.
+    const misspelledField = file(good, { name: 'Bea', excused: false, received: [], recieved: ['props'] });
 
     await expect(load(textNotBoolean)).rejects.toThrow(/row 2\b/i);
     await expect(load(misspelledField)).rejects.toThrow(/row 2\b/i);
+  });
+
+  test('T1-7: an unknown field next to the performer list is rejected, and the error names it', async () => {
+    const text = JSON.stringify({
+      performers: [],
+      performer: [{ name: 'Ada', excused: false, received: ['music'] }],
+    });
+
+    await expect(load(text)).rejects.toThrow(/"performer"/);
+  });
+
+  test('T1-8: a performer listed twice is rejected with an error that says which row is wrong', async () => {
+    const ada = { name: 'Ada', excused: false, received: ['music'] };
+
+    await expect(load(file(ada, ada))).rejects.toThrow(/row 2\b/i);
+    // A stray space does not make a different performer.
+    await expect(load(file(ada, { ...ada, name: 'Ada ' }))).rejects.toThrow(/row 2\b/i);
+    // Nor do different capitals.
+    await expect(load(file(ada, { ...ada, name: 'ada' }))).rejects.toThrow(/row 2\b/i);
   });
 });

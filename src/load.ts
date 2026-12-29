@@ -21,11 +21,20 @@ export function loadPerformers(text: string): Performer[] {
     throw new Error(`The data file is not valid JSON: ${(error as Error).message}`);
   }
 
+  if (isObject(data)) {
+    const unknownField = Object.keys(data).find((key) => key !== 'performers');
+    if (unknownField !== undefined) {
+      throw new Error(`The data file has an unknown field "${unknownField}".`);
+    }
+  }
+
   if (!isObject(data) || !Array.isArray(data.performers)) {
     throw new Error('The data file must contain a "performers" list.');
   }
 
-  return data.performers.map((entry: unknown, index) => readPerformer(entry, index + 1));
+  const performers = data.performers.map((entry: unknown, index) => readPerformer(entry, index + 1));
+  rejectDuplicates(performers);
+  return performers;
 }
 
 function readPerformer(entry: unknown, row: number): Performer {
@@ -48,6 +57,18 @@ function readPerformer(entry: unknown, row: number): Performer {
   );
 
   return { name, excused, received: [...new Set(items)] };
+}
+
+function rejectDuplicates(performers: Performer[]): void {
+  const firstRows = new Map<string, number>();
+  performers.forEach(({ name }, index) => {
+    const key = name.trim().toLowerCase();
+    const firstRow = firstRows.get(key);
+    if (firstRow !== undefined) {
+      throw new Error(`Row ${index + 1}: "${name.trim()}" is already listed in row ${firstRow}.`);
+    }
+    firstRows.set(key, index + 1);
+  });
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
