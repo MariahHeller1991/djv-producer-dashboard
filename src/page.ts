@@ -3,6 +3,7 @@ import { loadPerformers, loadShow, type Performer, type Show } from './load';
 import { copyNudge, writeNudges, type LinkedNudge, type PerformerPaperwork } from './messages';
 import { contractStatus } from './paperwork';
 import { getStatus } from './status';
+import { widgets } from './widgets';
 
 const COLUMNS = ['Performer', 'Contract Status', 'Tech Form Status', 'W9 Received', 'Photo Received'];
 
@@ -14,11 +15,13 @@ export function renderPage(root: HTMLElement, dataText: string, today: string): 
   let show: Show;
   let rows: PerformerPaperwork[];
   let emailed: Action[];
+  let stats: HTMLElement;
   try {
     const performers = loadPerformers(dataText);
     show = loadShow(dataText);
     rows = performers.map((performer, index) => paperwork(performer, index + 1, show, today));
     emailed = readActions(JSON.parse(dataText).actions, rows);
+    stats = widgets(rows, show, today);
   } catch (error) {
     root.replaceChildren(header(), el('h1', 'The data file needs fixing'), el('p', (error as Error).message));
     return;
@@ -39,6 +42,7 @@ export function renderPage(root: HTMLElement, dataText: string, today: string): 
     header(),
     el('h1', show.name),
     el('p', `${complete} of ${rows.length} complete`),
+    stats,
     el('h2', 'Performers'),
     table(rows),
     el('h2', nudges.length === 0 ? 'Everyone is in!' : `To nudge: ${nudges.length}`),

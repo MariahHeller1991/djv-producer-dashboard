@@ -104,3 +104,74 @@ th {
 tbody tr:last-child td {
   border-bottom: 0;
 }
+
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+[data-widget] {
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+
+[data-widget] h3 {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.figure {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+[data-widget] svg {
+  width: 6rem;
+  transform: rotate(-90deg);
+}
+
+[data-widget] ul {
+  margin: 0.5rem 0 0;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+[data-widget] li {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* Each legend entry carries the colour of its slice beside its words. */
+[data-widget] li::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  background: var(--slice);
+}
+
+circle {
+  stroke: var(--slice);
+}
+
+.slice-complete { --slice: #3fa46a; }
+.slice-pending { --slice: #8a8a8a; }
+.slice-late { --slice: #d9534f; }
+.slice-excused-late { --slice: #d9a441; }
+
+@media (max-width: 40rem) {
+  .widgets {
+    grid-template-columns: 1fr;
+  }
+}
