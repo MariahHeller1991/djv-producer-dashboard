@@ -10,6 +10,7 @@
     {"name": "Lena", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
     {"name": "Staza", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
     {"name": "Ollie", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
+    {"name": "Peter", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"], "contract": false, "w9": false, "photo": false},
     {"name": "Sam", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"], "contract": false, "w9": false, "photo": true},
     {"name": "Will", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
     {"name": "Dreim", "excused": false, "received": [], "contract": false, "w9": false, "photo": false}
