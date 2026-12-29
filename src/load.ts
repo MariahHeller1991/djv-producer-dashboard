@@ -22,7 +22,7 @@ export function loadPerformers(text: string): Performer[] {
   const data = parse(text);
 
   if (isObject(data)) {
-    const unknownField = Object.keys(data).find((key) => key !== 'performers' && key !== 'show');
+    const unknownField = Object.keys(data).find((key) => !['performers', 'show', 'actions', 'emailW9'].includes(key));
     if (unknownField !== undefined) {
       throw new Error(`The data file has an unknown field "${unknownField}".`);
     }

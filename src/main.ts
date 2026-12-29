@@ -1,4 +1,5 @@
 import data from './data.json?raw';
+import { lastCheckedText } from './last-checked';
 import { renderPage } from './page';
 import '@fontsource/cinzel/400.css';
 import '@fontsource/cinzel/700.css';
@@ -11,3 +12,10 @@ import './style.css';
 const today = new Date().toLocaleDateString('en-CA');
 
 renderPage(document.querySelector<HTMLElement>('#app')!, data, today);
+
+lastCheckedText().then((text) => {
+  if (!text) return;
+  const note = document.createElement('p');
+  note.textContent = text;
+  document.querySelector('#app header')?.after(note);
+});
