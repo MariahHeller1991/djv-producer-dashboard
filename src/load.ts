@@ -1,4 +1,4 @@
-const ITEMS = ['music', 'props', 'kitten', 'lighting', 'positions'] as const;
+export const ITEMS = ['music', 'props', 'kitten', 'lighting', 'positions'] as const;
 const FIELDS = ['name', 'excused', 'received'];
 
 export type Item = (typeof ITEMS)[number];
