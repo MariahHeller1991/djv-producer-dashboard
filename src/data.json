@@ -1,11 +1,11 @@
 {
   "show": { "name": "Dimension X", "date": "January 29, 2027", "techFormDue": "2027-01-01", "contractDue": "2027-01-08" },
   "performers": [
-    {"name": "Riah", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"], "contract": true, "w9": false, "photo": true},
+    {"name": "Riah", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"], "contract": true, "w9": true, "photo": true},
     {"name": "Sophia", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"], "contract": true, "w9": true, "photo": true},
     {"name": "Genesis", "excused": false, "received": ["music"], "contract": true, "w9": false, "photo": true},
     {"name": "Cerene", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
-    {"name": "Logan", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
+    {"name": "Logan", "excused": false, "received": ["music", "props", "kitten", "lighting", "positions"], "contract": false, "w9": false, "photo": true},
     {"name": "Luna", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": false},
     {"name": "Lena", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
     {"name": "Staza", "excused": false, "received": ["music"], "contract": false, "w9": false, "photo": true},
